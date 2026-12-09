@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/extend-expect';
 import { MemoryRouter } from 'react-router-dom';
+import { IntlProvider } from '@edx/frontend-platform/i18n';
 
 import NavDropdownMenu from './NavDropdownMenu';
 
@@ -16,7 +17,9 @@ const defaultProps = {
 
 const RootWrapper = (props) => (
   <MemoryRouter>
-    <NavDropdownMenu {...props} />
+    <IntlProvider locale="en" messages={{}}>
+      <NavDropdownMenu {...props} />
+    </IntlProvider>
   </MemoryRouter>
 );
 
@@ -26,7 +29,7 @@ describe('NavDropdownMenu Component', () => {
   });
 
   test('renders the dropdown button with correct title', () => {
-    render(<NavDropdownMenu {...defaultProps} />);
+    render(<RootWrapper {...defaultProps} />);
 
     const dropdownButton = screen.getByRole('button', { name: defaultProps.buttonTitle });
     expect(dropdownButton).toBeInTheDocument();
@@ -87,19 +90,27 @@ describe('NavDropdownMenu Component', () => {
       expect(link).not.toHaveAttribute('rel');
     });
 
-    test('adds a safe rel default when target is _blank', () => {
+    test('does not add a rel when target is _blank', () => {
       openMenu();
-      const link = screen.getByText('New tab');
+      const link = screen.getByRole('link', { name: 'New tab in a new tab' });
       expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).not.toHaveAttribute('rel');
     });
 
     test('uses the item rel when one is provided', () => {
       openMenu();
-      expect(screen.getByText('Custom rel')).toHaveAttribute('rel', 'noopener');
+      expect(screen.getByRole('link', { name: 'Custom rel in a new tab' })).toHaveAttribute('rel', 'noopener');
     });
 
-    test('passes through any other target value without a rel', () => {
+    test('tells screen reader users only about links that open in a new tab', () => {
+      openMenu();
+      expect(screen.getByRole('link', { name: 'Same tab' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Named target' })).toBeInTheDocument();
+      expect(screen.getAllByText('in a new tab')).toHaveLength(2);
+      screen.getAllByText('in a new tab').forEach(cue => expect(cue).toHaveClass('sr-only'));
+    });
+
+    test('passes through any other target value', () => {
       openMenu();
       const link = screen.getByText('Named target');
       expect(link).toHaveAttribute('target', 'studio-help');

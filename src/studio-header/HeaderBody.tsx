@@ -21,7 +21,6 @@ export interface NavDropdownMenuItem {
   href: string;
   /** Where to open the link, e.g. `_blank` for a new tab. Omit to open it in the current tab. */
   target?: React.HTMLAttributeAnchorTarget;
-  /** Defaults to `noopener noreferrer` when `target` is `_blank`; set it to override. */
   rel?: string;
 }
 

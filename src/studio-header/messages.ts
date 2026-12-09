@@ -51,6 +51,11 @@ const messages = defineMessages({
     defaultMessage: 'Search content',
     description: 'The aria label for the search content button nav',
   },
+  'header.menu.link.opens.in.new.tab': {
+    id: 'header.menu.link.opens.in.new.tab',
+    defaultMessage: 'in a new tab',
+    description: 'Screen-reader-only text appended to a menu link label when the link opens in a new tab.',
+  },
 });
 
 export default messages;
